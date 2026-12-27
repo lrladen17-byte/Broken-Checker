@@ -61,7 +61,7 @@ footer{color:#f1d58a;text-align:center;padding:14px;font-weight:600;letter-spaci
   <div class="g"><div class="k r">Broken<b id="bq"></b><span id="bs"></span></div><div class="k gr">Non-Broken<b id="nq"></b><span id="ns"></span></div></div>
   <div id="filters"></div>
 
-  <button id="clear">Clear Filters</button><button id="dl">Download Broken List (Excel)</button>
+  <button id="clear">Clear Filters</button><button id="dl">Download Broken List (Excel)</button><button id="sdl">Download Scan List Excel (<span id="sn">0</span> pcs)</button><button id="sclr">Clear Scan List</button>
  </div>
 </div>
 <footer>Apps Developed by Rangpur Team</footer>
@@ -114,6 +114,7 @@ function broken(k){
  const m=sizeQty(groups.get(k));
  if(!m.size)return false;
  if([...m.keys()].every(sizeless))return false;
+ if(m.size===2&&full.get(groups.get(k)[0]['STYLE CODE']).size===2)return false;
  return m.size<=2;
 }
 const match=(r,skip)=>F.every(f=>f===skip||!sel[f].size||sel[f].has(r[f]));
@@ -143,6 +144,7 @@ function draw(){
 function show(code){
  code=code.trim().toUpperCase();if(/^\d{6}$/.test(code))code='A'+code;
  const r=codes.get(code);
+ record(code,r);
  if(!r){$('res').innerHTML=`<p class="tag r">${esc(code)} — Not found in stock</p>`;return}
  const bad=broken(key(r)),style=r['STYLE CODE'];
  const cols=[...groups.values()].filter(g=>g[0]['STYLE CODE']===style).map(g=>({c:g[0].COLOUR,m:sizeQty(g)})).filter(x=>x.m.size);
@@ -172,6 +174,22 @@ function store(op,val){return new Promise((ok,no)=>{
 })}
 store('get').then(a=>a&&load(a)).catch(()=>{});
 $('rm').onclick=async()=>{if(!confirm('Remove the saved stock report?'))return;await store('delete');location.reload()};
+let scans=[];try{scans=JSON.parse(localStorage.getItem('broken-scans'))||[]}catch(x){}
+let prev='',prevAt=0;
+function saveScans(){$('sn').textContent=scans.reduce((n,s)=>n+s['SCAN QTY'],0);try{localStorage.setItem('broken-scans',JSON.stringify(scans))}catch(x){}}
+function record(code,r){
+ if(!/^A\d{6}$/.test(code))return;
+ const now=Date.now(),twice=code===prev&&now-prevAt<1500;prev=code;prevAt=now;if(twice)return;
+ let s=scans.find(x=>x.BARCODE===code);
+ if(!s){s={BARCODE:code,'STYLE CODE':r?r['STYLE CODE']:'',CATEGORY:r?r.CATEGORY:'',COLOUR:r?r.COLOUR:'',SIZE:r?r.SIZE:'',STATUS:'','SCAN QTY':0};scans.push(s)}
+ s.STATUS=r?(broken(key(r))?'BROKEN':'NON-BROKEN'):'NOT FOUND';s['SCAN QTY']++;saveScans();
+}
+saveScans();
+$('sdl').onclick=()=>{
+ if(!scans.length)return alert('Nothing scanned yet.');
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(scans),'Scanned');XLSX.writeFile(wb,'Scan_List.xlsx');
+};
+$('sclr').onclick=()=>{if(confirm('Clear the whole scan list?')){scans=[];prev='';saveScans()}};
 let cam,last='',at=0;
 const opts=()=>({verbose:false,experimentalFeatures:{useBarCodeDetectorIfSupported:true},
  formatsToSupport:['CODE_128','CODE_39','CODE_93','EAN_13','ITF'].map(f=>Html5QrcodeSupportedFormats[f])});
