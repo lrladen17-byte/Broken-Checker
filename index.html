@@ -68,7 +68,7 @@ footer{color:#f1d58a;text-align:center;padding:14px;font-weight:600;letter-spaci
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const F=['SEASON','GENDER','MASTER CATEGORY','CATEGORY'];
+const F=['GENDER','MASTER CATEGORY','CATEGORY','SEASON'];
 const sel={};F.forEach(f=>sel[f]=new Set());
 let rows=[],groups=new Map(),codes=new Map(),full=new Map();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -123,14 +123,15 @@ function buildFilters(){
  document.querySelectorAll('#filters details').forEach(d=>{
   const f=d.dataset.f,s=d.querySelector('input');
   s.oninput=()=>options(d);
-  d.querySelector('.op').onchange=e=>{const c=e.target;c.checked?sel[f].add(c.value):sel[f].delete(c.value);draw()};
+  d.querySelector('.op').onchange=e=>{const c=e.target,list=c.classList.contains('sa')?[...d.querySelectorAll('.op input:not(.sa)')].map(i=>i.value):[c.value];list.forEach(v=>c.checked?sel[f].add(v):sel[f].delete(v));draw()};
  });
 }
 function options(d){
  const f=d.dataset.f,t=d.querySelector('input').value.toLowerCase();
  const vals=new Set(rows.filter(r=>match(r,f)).map(r=>r[f]));sel[f].forEach(v=>vals.add(v));
  d.querySelector('summary').textContent=f+(sel[f].size?` (${sel[f].size} selected)`:'');
- d.querySelector('.op').innerHTML=[...vals].sort().filter(v=>v.toLowerCase().includes(t)).map(v=>`<label><input type="checkbox" value="${esc(v)}" ${sel[f].has(v)?'checked':''}> ${esc(v||"(Blank)")}</label>`).join('');
+ const shown=[...vals].sort().filter(v=>v.toLowerCase().includes(t));
+ d.querySelector('.op').innerHTML=(shown.length?`<label><input type="checkbox" class="sa" ${shown.every(v=>sel[f].has(v))?'checked':''}> <b>Select All</b></label>`:'')+shown.map(v=>`<label><input type="checkbox" value="${esc(v)}" ${sel[f].has(v)?'checked':''}> ${esc(v||"(Blank)")}</label>`).join('');
 }
 function draw(){
  let b=0,n=0;const bs=new Set(),ns=new Set();
