@@ -44,12 +44,13 @@ footer{color:#f1d58a;text-align:center;padding:14px;font-weight:600;letter-spaci
 .bar span{background:#ffd21f;color:#111a38;font-size:28px;font-weight:700;padding:4px 16px}
 .bar #code{border:0;margin:0;font-size:22px;letter-spacing:3px}
 .btn{display:inline-block;padding:9px 12px;border-radius:8px;background:#152449;color:#f1d58a;font-weight:600;font-size:13px;margin-top:4px}
+#rm{padding:4px 10px;font-size:11px;border-radius:20px}#rm.hide{display:none}
 </style>
 </head>
 <body>
 <main>
 <h1 id="title">Rangpur Outlet Broken Checker</h1>
-<div class="top"><label id="up" tabindex="0">⬆ Stock Report<input id="file" type="file" accept=".xls,.xlsx,.csv" hidden></label></div>
+<div class="top"><label id="up" tabindex="0">⬆ Stock Report<input id="file" type="file" accept=".xls,.xlsx,.csv" hidden></label> <button id="rm" class="hide">✖ Remove</button></div>
 <div id="app" class="hide">
  <div class="box">
   <div class="bar"><span>A</span><input type="text" id="code" inputmode="numeric" placeholder="Type 6 digits" autocomplete="off"></div>
@@ -80,6 +81,11 @@ $('file').onchange=async e=>{
  try{
   const wb=XLSX.read(await file.arrayBuffer());
   const a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false});
+  load(a);
+  try{await store('put',a);navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(x){alert('Report loaded, but this phone could not save it.')}
+ }catch(err){alert('Could not read the file: '+err.message)}
+};
+function load(a){
   const norm=v=>String(v).trim().toUpperCase();
   const h=a.findIndex(r=>r.map(norm).includes('BARCODE'));
   if(h<0)throw new Error('BARCODE column not found');
@@ -100,9 +106,8 @@ $('file').onchange=async e=>{
   F.forEach(f=>sel[f].clear());
   $('up').classList.add('ok');$('up').firstChild.textContent='✓ Uploaded';
   $('app').classList.remove('hide');$('res').innerHTML='';
-  buildFilters();draw();$('code').focus();
- }catch(err){alert('Could not read the file: '+err.message)}
-};
+  buildFilters();draw();$('rm').classList.remove('hide');$('code').focus();
+}
 
 function sizeQty(list){const m=new Map();list.forEach(r=>{if(r.q>0)m.set(r.SIZE,(m.get(r.SIZE)||0)+r.q)});return m}
 function broken(k){
@@ -156,6 +161,16 @@ $('dl').onclick=()=>{
  const out=rows.filter(r=>r.q>0&&match(r)&&broken(key(r))).map(r=>({BARCODE:r.BARCODE,'STYLE CODE':r['STYLE CODE'],GENDER:r.GENDER,'MASTER CATEGORY':r['MASTER CATEGORY'],CATEGORY:r.CATEGORY,COLOUR:r.COLOUR,SIZE:r.SIZE,QTY:r.q}));
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(out),'Broken');XLSX.writeFile(wb,'Broken_List.xlsx');
 };
+function store(op,val){return new Promise((ok,no)=>{
+ const o=indexedDB.open('broken-checker',1);
+ o.onupgradeneeded=()=>o.result.createObjectStore('s');
+ o.onerror=()=>no(o.error);
+ o.onsuccess=()=>{const t=o.result.transaction('s',op==='get'?'readonly':'readwrite'),s=t.objectStore('s');
+  const q=op==='put'?s.put(val,'report'):s[op]('report');
+  t.oncomplete=()=>{o.result.close();ok(q.result)};t.onerror=t.onabort=()=>no(t.error)};
+})}
+store('get').then(a=>a&&load(a)).catch(()=>{});
+$('rm').onclick=async()=>{if(!confirm('Remove the saved stock report?'))return;await store('delete');location.reload()};
 let cam,last='',at=0;
 const opts=()=>({verbose:false,experimentalFeatures:{useBarCodeDetectorIfSupported:true},
  formatsToSupport:['CODE_128','CODE_39','CODE_93','EAN_13','ITF'].map(f=>Html5QrcodeSupportedFormats[f])});
