@@ -56,6 +56,7 @@ footer{color:#f1d58a;text-align:center;padding:14px;font-weight:600;letter-spaci
   <div class="bar"><span>A</span><input type="text" id="code" inputmode="numeric" placeholder="Type 6 digits" autocomplete="off"></div>
   <button id="cam">📷 Camera Scan</button><label class="btn">🖼 Scan from Photo<input id="photo" type="file" accept="image/*" capture="environment" hidden></label>
   <div id="reader"></div><div id="res"></div>
+  <div id="sum"></div>
  </div>
  <div class="box">
   <div class="g"><div class="k r">Broken<b id="bq"></b><span id="bs"></span></div><div class="k gr">Non-Broken<b id="nq"></b><span id="ns"></span></div></div>
@@ -64,6 +65,9 @@ footer{color:#f1d58a;text-align:center;padding:14px;font-weight:600;letter-spaci
   <button id="clear">Clear Filters</button><button id="dl">Download Broken List (Excel)</button><button id="sdl">Download Scan List Excel (<span id="sn">0</span> pcs)</button><button id="sclr">Clear Scan List</button>
  </div>
 </div>
+<div class="box" style="font-size:13px"><b>Note: How Broken is counted</b><br>
+<b>Broken:</b> a colour of a style has only 1 or 2 sizes in stock, whatever the quantity.<br>
+<b>Non-Broken:</b> a colour has 3 or more sizes, or the style has only 2 sizes in the report and the colour has both. Items without a size (N/A, ML etc.) are also non-broken.</div>
 <footer>Apps Developed by Rangpur Team</footer>
 </main>
 <script>
@@ -176,7 +180,18 @@ store('get').then(a=>a&&load(a)).catch(()=>{});
 $('rm').onclick=async()=>{if(!confirm('Remove the saved stock report?'))return;await store('delete');location.reload()};
 let scans=[];try{scans=JSON.parse(localStorage.getItem('broken-scans'))||[]}catch(x){}
 let prev='',prevAt=0;
-function saveScans(){$('sn').textContent=scans.reduce((n,s)=>n+s['SCAN QTY'],0);try{localStorage.setItem('broken-scans',JSON.stringify(scans))}catch(x){}}
+function saveScans(){$('sn').textContent=scans.reduce((n,s)=>n+s['SCAN QTY'],0);try{localStorage.setItem('broken-scans',JSON.stringify(scans))}catch(x){}summary()}
+function summary(){
+ const count=list=>list.reduce((n,s)=>n+s['SCAN QTY'],0),total=count(scans);
+ if(!total){$('sum').innerHTML='';return}
+ const st=v=>count(scans.filter(s=>s.STATUS===v));
+ const m=new Map();scans.filter(s=>s.STATUS!=='NOT FOUND').forEach(s=>m.set(s.SIZE,(m.get(s.SIZE)||0)+s['SCAN QTY']));
+ const order=['XS','S','M','L','XL','XXL','XXXL'];
+ const sizes=[...m.keys()].sort((a,b)=>order.includes(a)&&order.includes(b)?order.indexOf(a)-order.indexOf(b):a.localeCompare(b,'en',{numeric:true}));
+ const found=[...m.values()].reduce((a,c)=>a+c,0),pc=v=>(v*100/total).toFixed(1)+'%';
+ $('sum').innerHTML=`<h3>Scan Summary</h3><p>Scanned: <b>${total} pcs</b><br>Broken: <b>${st('BROKEN')} pcs (${pc(st('BROKEN'))})</b> | Non-Broken: <b>${st('NON-BROKEN')} pcs (${pc(st('NON-BROKEN'))})</b>${st('NOT FOUND')?` | Not found: <b>${st('NOT FOUND')} pcs</b>`:''}</p>`+
+ (found?`<div class="w"><table><tr><th>Size</th><th>Pcs</th><th>Percentage</th></tr>${sizes.map(s=>`<tr><td>${esc(s)}</td><td>${m.get(s)}</td><td>${(m.get(s)*100/found).toFixed(1)}%</td></tr>`).join('')}</table></div>`:'');
+}
 function record(code,r){
  if(!/^A\d{6}$/.test(code))return;
  const now=Date.now(),twice=code===prev&&now-prevAt<1500;prev=code;prevAt=now;if(twice)return;
