@@ -101,7 +101,7 @@ function load(a){
   rows=a.slice(h+1).filter(r=>r.some(v=>String(v).trim())).slice(0,-2).map(r=>{const o={};head.forEach((c,i)=>o[c]=String(r[i]??'').trim());o.q=Number(o.BALANCE.replace(/,/g,''))||0;return o})
    .filter(o=>o.BARCODE&&o['STYLE CODE'].length>3);
   groups=new Map();codes=new Map();full=new Map();
-  rows.forEach(r=>{const k=key(r);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);codes.set(r.BARCODE.toUpperCase(),r);if(r.q>0){const s=r['STYLE CODE'];if(!full.has(s))full.set(s,new Set());full.get(s).add(r.SIZE)}});
+  rows.forEach(r=>{if(/^(|-+|N\/?A|NULL|\(BLANK\))$/i.test(r.CATEGORY))r.CATEGORY=r['MASTER CATEGORY'];const k=key(r);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);codes.set(r.BARCODE.toUpperCase(),r);if(r.q>0){const s=r['STYLE CODE'];if(!full.has(s))full.set(s,new Set());full.get(s).add(r.SIZE)}});
   const top=a.slice(0,h).map(r=>r.map(v=>String(v).trim()).filter(Boolean));
   let outlet='';
   for(const r of top){const i=r.findIndex(v=>/STOCK\s*REPORT/i.test(v));if(i<0)continue;
@@ -157,11 +157,13 @@ function pendingData(tab=window.tab){
 }
 function pending(){
  if(!rows.length)return;
- const{total,done,list}=pendingData(),u=tab==='broken'?'pcs':'colours';
- const cols=tab==='broken'?['Barcode','Style Code','Colour','Size','Pending']:['Style Code','Category','Colour','Sizes in Stock'];
- const ks=new Set(),st=new Set();rows.forEach(r=>{if(r.q>0&&match(r)&&broken(key(r))===(tab==='broken')){ks.add(key(r));st.add(r['STYLE CODE'])}});
- $('pend').innerHTML=`<p>${tab==='broken'?'Broken':'Display'} Styles: <b>${st.size}</b> | Colours: <b>${ks.size}</b><br>${tab==='broken'?'Total Broken':'Total Display'}: <b>${total} ${u}</b><br>Scanned: <b>${done} ${u}</b> | Pending: <b>${total-done} ${u}</b></p>`+
- (list.length?`<div class="w"><table><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>${list.slice(0,100).map(x=>`<tr>${cols.map(c=>`<td>${esc(x[c])}</td>`).join('')}</tr>`).join('')}</table></div>${list.length>100?`<p>Showing 100 of ${list.length}. Use the filters, or download the report for the full list.</p>`:''}`:(total?'<p class="tag gr">All scanned ✓</p>':''));
+ const{total,done,list}=pendingData(),b=tab==='broken',u=b?'pcs':'colours';
+ const cols=b?['Category','Style Code','Colour','Size','Barcode','Pending']:['Category','Style Code','Colour','Sizes in Stock'];
+ const ks=new Set(),st=new Set();rows.forEach(r=>{if(r.q>0&&match(r)&&broken(key(r))===b){ks.add(key(r));st.add(r['STYLE CODE'])}});
+ const uniq=(l,f)=>new Set(l.map(f)).size,style=x=>x['Style Code'],colour=x=>x['Style Code']+'|'+x.Colour;
+ const groupsBy=new Map();list.forEach(x=>{const c=x.Category||'(Blank)';if(!groupsBy.has(c))groupsBy.set(c,[]);groupsBy.get(c).push(x)});
+ $('pend').innerHTML=`<p>${b?'Broken':'Display'} Styles: <b>${st.size}</b> | Colours: <b>${ks.size}</b><br>${b?'Total Broken':'Total Display'}: <b>${total} ${u}</b><br>Scanned: <b>${done} ${u}</b> | Pending: <b>${total-done} ${u}</b><br>Pending Styles: <b>${uniq(list,style)}</b> | Pending Colours: <b>${uniq(list,colour)}</b></p>`+
+ (list.length?'<h3>Pending List</h3>'+`<div class="w"><table><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>${[...groupsBy].sort((a,c)=>a[0].localeCompare(c[0])).map(([c,l])=>`<tr class="me"><td colspan="${cols.length}">${esc(c)} — Styles: ${uniq(l,style)} | Colours: ${uniq(l,colour)}${b?' | Pcs: '+l.reduce((n,x)=>n+x.Pending,0):''}</td></tr>`+l.map(x=>`<tr>${cols.map(k=>`<td>${esc(k==='Category'?c:x[k])}</td>`).join('')}</tr>`).join('')).join('')}</table></div>`:(total?'<p class="tag gr">All scanned ✓</p>':''));
 }
 function setTab(t){tab=t;$('tb').className=t==='broken'?'on':'';$('td').className=t==='broken'?'':'on';pending()}
 function show(code){
