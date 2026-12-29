@@ -5,46 +5,34 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rangpur Outlet Broken Checker</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0b1430">
+<meta name="theme-color" content="#0d1117">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Noto Sans Bengali',sans-serif;background:#eef1f6;color:#172033}
-main{max-width:760px;margin:auto;padding:12px}h1{font-size:19px;margin:4px 0 10px}
-.box{background:#fff;border-radius:10px;padding:12px;margin-bottom:10px}
-#up{display:inline-block;background:#d60000;color:#fff;padding:9px 14px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;animation:b 1s infinite}
-#up.ok{animation:none;background:#137a3f}@keyframes b{50%{opacity:.25}}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.k{border-radius:10px;padding:10px;color:#fff}.k b{display:block;font-size:26px}
-.r{background:#c51f1f}.gr{background:#137a3f}
-details{border:1px solid #cbd3e1;border-radius:8px;margin-top:6px;padding:8px}summary{font-weight:600;cursor:pointer}
-input[type=text],select{width:100%;padding:10px;margin:6px 0;border:1px solid #aab4c6;border-radius:8px;font-size:16px}
+*{box-sizing:border-box;font-family:Poppins,system-ui,sans-serif}
+body{margin:0;background:#0d1117;color:#e8edf5}main{max-width:760px;margin:auto;padding:12px}
+h1{font-size:20px;text-align:center;color:#f2cc6b;margin:6px 0 12px}h3{font-size:16px;color:#f2cc6b;margin:12px 0 6px}
+.box{background:#161c27;border:1px solid #2a3447;border-radius:14px;padding:12px;margin-bottom:10px}
+.top{text-align:right;margin-bottom:6px}
+#up{display:inline-block;background:#d60000;color:#fff;font-weight:700;cursor:pointer;animation:b 1s infinite}#up.ok{animation:none;background:#12804a}@keyframes b{50%{opacity:.25}}
+#up,#rm{padding:4px 10px;font-size:11px;border-radius:20px}
+button,.btn{display:inline-block;padding:9px 12px;border:1px solid #3a465e;border-radius:9px;background:#222b3b;color:#f2cc6b;font-weight:600;font-size:13px;margin:4px 4px 0 0}
+button.on{background:#f2cc6b;color:#10151f}
+input[type=text]{width:100%;padding:10px;margin:6px 0;border:1px solid #3a465e;border-radius:9px;font-size:16px;background:#0d1117;color:#fff}
+input[type=checkbox]{accent-color:#f2cc6b}
+details{border:1px solid #2a3447;border-radius:9px;margin-top:6px;padding:8px}summary{font-weight:600;cursor:pointer}
 .op{max-height:180px;overflow:auto}.op label{display:block;padding:4px 0}
-button{padding:9px 12px;border:0;border-radius:8px;background:#172033;color:#fff;font-weight:600;margin:4px 4px 0 0}
-#code{border:2px solid #172033;font-size:18px}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{border:1px solid #d5dbe6;padding:6px;text-align:center}.w{overflow-x:auto}
-.tag{color:#fff;padding:10px;border-radius:8px;font-size:20px;font-weight:800;text-align:center}
-.hide{display:none}
-body{background:linear-gradient(160deg,#0b1430,#152449) fixed;color:#1b2340}
-h1{color:#f1d58a;text-align:center;font-family:Georgia,'Noto Serif Bengali',serif;padding:10px;border-bottom:2px solid #c9a44c}
-.box{background:#fffdf7;border:1px solid #c9a44c;border-radius:14px;box-shadow:0 8px 24px #0006}
-details{border-color:#d9c48c;background:#fff}summary{color:#152449}
-button{background:linear-gradient(135deg,#e8c976,#b88a2e);color:#111a38}
-#code{border-color:#b88a2e}th{background:#152449;color:#f1d58a}td{background:#fff}
-.r{background:linear-gradient(135deg,#a3122f,#6d0a1f)}.gr{background:linear-gradient(135deg,#0f7a5a,#07503c)}
-input[type=checkbox]{accent-color:#b88a2e}
-body,input,button,select{font-family:Poppins,system-ui,sans-serif}
-h1{font-family:'Playfair Display',Georgia,serif;font-size:24px}
-tr.me td{background:#fdf0c4;font-weight:700}
-footer{color:#f1d58a;text-align:center;padding:14px;font-weight:600;letter-spacing:.5px}
-.top{text-align:right;margin-bottom:6px}#up{padding:4px 10px;font-size:11px;border-radius:20px}
-.bar{display:flex;margin:6px 0;border:2px solid #b88a2e;border-radius:10px;overflow:hidden}
-.bar span{background:#ffd21f;color:#111a38;font-size:28px;font-weight:700;padding:4px 16px}
+.bar{display:flex;margin:6px 0;border:2px solid #f2cc6b;border-radius:10px;overflow:hidden}
+.bar span{background:#f2cc6b;color:#10151f;font-size:28px;font-weight:700;padding:4px 16px}
 .bar #code{border:0;margin:0;font-size:22px;letter-spacing:3px}
-.btn{display:inline-block;padding:9px 12px;border-radius:8px;background:#152449;color:#f1d58a;font-weight:600;font-size:13px;margin-top:4px}
-#rm{padding:4px 10px;font-size:11px;border-radius:20px}#rm.hide{display:none}
+.w{overflow:auto;max-height:420px}table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{border:1px solid #2a3447;padding:6px;text-align:center}th{background:#222b3b;color:#f2cc6b}tr.me td{background:#3a3218;font-weight:700}
+.tag{color:#fff;padding:10px;border-radius:9px;font-size:20px;font-weight:700;text-align:center}.r{background:#b3213c}.gr{background:#12804a}
+footer{color:#f2cc6b;text-align:center;padding:14px;font-weight:600}
+.hide,#rm.hide{display:none}
 </style>
 </head>
 <body>
@@ -59,15 +47,28 @@ footer{color:#f1d58a;text-align:center;padding:14px;font-weight:600;letter-spaci
   <div id="sum"></div>
  </div>
  <div class="box">
-  <div class="g"><div class="k r">Broken<b id="bq"></b><span id="bs"></span></div><div class="k gr">Non-Broken<b id="nq"></b><span id="ns"></span></div></div>
   <div id="filters"></div>
 
   <button id="clear">Clear Filters</button><button id="dl">Download Broken List (Excel)</button><button id="sdl">Download Scan List Excel (<span id="sn">0</span> pcs)</button><button id="sclr">Clear Scan List</button>
  </div>
+ <div class="box">
+  <button id="tb" class="on">Broken Check</button><button id="td">Display Check</button>
+  <div id="pend"></div><button id="rb">Download Broken Report (Excel)</button><button id="rd">Download Display Report (Excel)</button>
+ </div>
 </div>
-<div class="box" style="font-size:13px"><b>Note: How Broken is counted</b><br>
-<b>Broken:</b> a colour of a style has only 1 or 2 sizes in stock, whatever the quantity.<br>
-<b>Non-Broken:</b> a colour has 3 or more sizes, or the style has only 2 sizes in the report and the colour has both. Items without a size (N/A, ML etc.) are also non-broken.</div>
+<details class="box" style="font-size:13px;line-height:1.6"><summary style="color:#f2cc6b">How to Use This App (Show / Hide)</summary>
+<ol style="padding-left:18px;margin:8px 0">
+<li><b>Upload:</b> tap the red "Stock Report" button and choose the report. It turns green and stays saved until you tap "Remove" (clearing browser data also deletes it).</li>
+<li><b>Scan:</b> type the 6 digits after "A", or use Camera Scan / Scan from Photo. The result shows category, style, colour and colour-wise sizes.</li>
+<li><b>Broken:</b> a colour of a style has only 1 size in stock, whatever the quantity.</li>
+<li><b>Non-Broken:</b> a colour has 2 or more sizes. Items without a size (N/A, ML etc.) are also non-broken.</li>
+<li><b>Scan Summary:</b> scanned pieces, broken and non-broken, with size-wise percentage.</li>
+<li><b>Filters:</b> choose Gender, Master Category, Category or Season. Pending lists, reports and the broken list follow the filters.</li>
+<li><b>Broken Check:</b> shows broken styles, colours and pieces, and what is still not scanned.</li>
+<li><b>Display Check:</b> one piece of every non-broken style-colour should be on display. Scanning any size marks that colour; the rest are pending.</li>
+<li><b>Downloads:</b> Broken List, Scan List, Broken Report and Display Report in Excel.</li>
+<li><b>New check:</b> tap "Clear Scan List" before starting again.</li>
+</ol></details>
 <footer>Apps Developed by Rangpur Team</footer>
 </main>
 <script>
@@ -118,8 +119,7 @@ function broken(k){
  const m=sizeQty(groups.get(k));
  if(!m.size)return false;
  if([...m.keys()].every(sizeless))return false;
- if(m.size===2&&full.get(groups.get(k)[0]['STYLE CODE']).size===2)return false;
- return m.size<=2;
+ return m.size===1;
 }
 const match=(r,skip)=>F.every(f=>f===skip||!sel[f].size||sel[f].has(r[f]));
 
@@ -139,12 +139,31 @@ function options(d){
  d.querySelector('.op').innerHTML=(shown.length?`<label><input type="checkbox" class="sa" ${shown.every(v=>sel[f].has(v))?'checked':''}> <b>Select All</b></label>`:'')+shown.map(v=>`<label><input type="checkbox" value="${esc(v)}" ${sel[f].has(v)?'checked':''}> ${esc(v||"(Blank)")}</label>`).join('');
 }
 function draw(){
- let b=0,n=0;const bs=new Set(),ns=new Set();
- rows.forEach(r=>{if(!match(r))return;const k=key(r);if(broken(k)){b+=r.q;bs.add(k)}else{n+=r.q;ns.add(k)}});
- $('bq').textContent=b+' pcs';$('nq').textContent=n+' pcs';
- $('bs').textContent=bs.size+' style-colours';$('ns').textContent=ns.size+' style-colours';
- document.querySelectorAll('#filters details').forEach(options);
+ document.querySelectorAll('#filters details').forEach(options);pending();
 }
+var tab='broken';
+function pendingData(tab=window.tab){
+ const got=new Map(),shown=new Set();
+ scans.forEach(s=>{got.set(s.BARCODE,s['SCAN QTY']);const r=codes.get(s.BARCODE);if(r)shown.add(key(r))});
+ let total=0,done=0;const list=[],all=[];
+ if(tab==='broken'){
+  const m=new Map();rows.forEach(r=>{if(r.q>0&&match(r)&&broken(key(r))){const c=r.BARCODE.toUpperCase(),x=m.get(c);if(x)x.q+=r.q;else m.set(c,{r,q:r.q})}});
+  m.forEach((x,c)=>{const d=Math.min(x.q,got.get(c)||0);total+=x.q;done+=d;all.push({Barcode:x.r.BARCODE,'Style Code':x.r['STYLE CODE'],Category:x.r.CATEGORY,Colour:x.r.COLOUR,Size:x.r.SIZE,'Total Pcs':x.q,'Scanned Pcs':d,'Pending Pcs':x.q-d});if(x.q>d)list.push({Barcode:x.r.BARCODE,'Style Code':x.r['STYLE CODE'],Category:x.r.CATEGORY,Colour:x.r.COLOUR,Size:x.r.SIZE,Pending:x.q-d})});
+ }else{
+  groups.forEach((g,k)=>{const l=g.filter(r=>r.q>0&&match(r));if(!l.length||broken(k))return;total++;all.push({'Style Code':l[0]['STYLE CODE'],Category:l[0].CATEGORY,Colour:l[0].COLOUR,'Sizes in Stock':[...sizeQty(g).keys()].join(', '),Status:shown.has(k)?'Scanned':'Pending'});if(shown.has(k))done++;else list.push({'Style Code':l[0]['STYLE CODE'],Category:l[0].CATEGORY,Colour:l[0].COLOUR,'Sizes in Stock':[...sizeQty(g).keys()].join(', ')})});
+ }
+ list.sort((a,b)=>(a.Category+a['Style Code']).localeCompare(b.Category+b['Style Code']));
+ return{total,done,list,all};
+}
+function pending(){
+ if(!rows.length)return;
+ const{total,done,list}=pendingData(),u=tab==='broken'?'pcs':'colours';
+ const cols=tab==='broken'?['Barcode','Style Code','Colour','Size','Pending']:['Style Code','Category','Colour','Sizes in Stock'];
+ const ks=new Set(),st=new Set();rows.forEach(r=>{if(r.q>0&&match(r)&&broken(key(r))===(tab==='broken')){ks.add(key(r));st.add(r['STYLE CODE'])}});
+ $('pend').innerHTML=`<p>${tab==='broken'?'Broken':'Display'} Styles: <b>${st.size}</b> | Colours: <b>${ks.size}</b><br>${tab==='broken'?'Total Broken':'Total Display'}: <b>${total} ${u}</b><br>Scanned: <b>${done} ${u}</b> | Pending: <b>${total-done} ${u}</b></p>`+
+ (list.length?`<div class="w"><table><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>${list.slice(0,100).map(x=>`<tr>${cols.map(c=>`<td>${esc(x[c])}</td>`).join('')}</tr>`).join('')}</table></div>${list.length>100?`<p>Showing 100 of ${list.length}. Use the filters, or download the report for the full list.</p>`:''}`:(total?'<p class="tag gr">All scanned ✓</p>':''));
+}
+function setTab(t){tab=t;$('tb').className=t==='broken'?'on':'';$('td').className=t==='broken'?'':'on';pending()}
 function show(code){
  code=code.trim().toUpperCase();if(/^\d{6}$/.test(code))code='A'+code;
  const r=codes.get(code);
@@ -180,7 +199,7 @@ store('get').then(a=>a&&load(a)).catch(()=>{});
 $('rm').onclick=async()=>{if(!confirm('Remove the saved stock report?'))return;await store('delete');location.reload()};
 let scans=[];try{scans=JSON.parse(localStorage.getItem('broken-scans'))||[]}catch(x){}
 let prev='',prevAt=0;
-function saveScans(){$('sn').textContent=scans.reduce((n,s)=>n+s['SCAN QTY'],0);try{localStorage.setItem('broken-scans',JSON.stringify(scans))}catch(x){}summary()}
+function saveScans(){$('sn').textContent=scans.reduce((n,s)=>n+s['SCAN QTY'],0);try{localStorage.setItem('broken-scans',JSON.stringify(scans))}catch(x){}summary();pending()}
 function summary(){
  const count=list=>list.reduce((n,s)=>n+s['SCAN QTY'],0),total=count(scans);
  if(!total){$('sum').innerHTML='';return}
@@ -205,6 +224,17 @@ $('sdl').onclick=()=>{
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(scans),'Scanned');XLSX.writeFile(wb,'Scan_List.xlsx');
 };
 $('sclr').onclick=()=>{if(confirm('Clear the whole scan list?')){scans=[];prev='';saveScans()}};
+$('tb').onclick=()=>setTab('broken');$('td').onclick=()=>setTab('display');
+function report(t){
+ const{total,done,all}=pendingData(t),name=t==='broken'?'Broken':'Display',unit=t==='broken'?'Pcs':'Colours';
+ if(!total)return alert('Nothing to report.');
+ const wb=XLSX.utils.book_new(),add=(d,n)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(d),n);
+ add([{['Total '+unit]:total,['Scanned '+unit]:done,['Pending '+unit]:total-done}],'Summary');
+ add(all.filter(x=>t==='broken'?x['Scanned Pcs']>0:x.Status==='Scanned'),'Scanned');
+ add(all.filter(x=>t==='broken'?x['Pending Pcs']>0:x.Status==='Pending'),'Pending');
+ XLSX.writeFile(wb,name+'_Report.xlsx');
+}
+$('rb').onclick=()=>report('broken');$('rd').onclick=()=>report('display');
 let cam,last='',at=0;
 const opts=()=>({verbose:false,experimentalFeatures:{useBarCodeDetectorIfSupported:true},
  formatsToSupport:['CODE_128','CODE_39','CODE_93','EAN_13','ITF'].map(f=>Html5QrcodeSupportedFormats[f])});
